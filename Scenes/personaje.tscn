@@ -1,0 +1,126 @@
+[gd_scene load_steps=12 format=3 uid="uid://d3ev1tgsg717g"]
+
+[ext_resource type="Script" uid="uid://bqlp5lgb4d5h7" path="res://Scripts/player.gd" id="1_7vwx0"]
+[ext_resource type="Texture2D" uid="uid://bvpscjqu0kllq" path="res://Assets/Vector/Enemies/bee_a.svg" id="2_ddsqi"]
+[ext_resource type="PackedScene" uid="uid://sc60x0n7uxaj" path="res://Scenes/gun.tscn" id="3_ddsqi"]
+[ext_resource type="AudioStream" uid="uid://erer6t4yc2oc" path="res://Assets/Sounds/sfx_hurt.ogg" id="4_e61f2"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_uu6xs"]
+radius = 21.0
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_ddsqi"]
+radius = 28.071337
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ddsqi"]
+bg_color = Color(0.15951146, 0.15951146, 0.15951146, 1)
+border_color = Color(0.16078432, 0.16078432, 0.16078432, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+anti_aliasing_size = 0.507
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_e61f2"]
+bg_color = Color(0.32069588, 0.6990689, 0.28922397, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+anti_aliasing_size = 0.507
+
+[sub_resource type="Animation" id="Animation_ddsqi"]
+resource_name = "Hit"
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sprite2D:self_modulate")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0.033333335, 0.16666667, 0.3),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Color(1, 1, 1, 1), Color(1, 0.2784314, 0.2784314, 1), Color(1, 1, 1, 1)]
+}
+
+[sub_resource type="Animation" id="Animation_e61f2"]
+length = 0.001
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sprite2D:self_modulate")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Color(1, 1, 1, 1)]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_ocaku"]
+_data = {
+&"Hit": SubResource("Animation_ddsqi"),
+&"RESET": SubResource("Animation_e61f2")
+}
+
+[node name="Personaje" type="CharacterBody2D"]
+collision_mask = 2
+platform_floor_layers = 4294967040
+script = ExtResource("1_7vwx0")
+friction = 0.165
+acceleration = 0.14
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("2_ddsqi")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(-2, 1)
+shape = SubResource("CircleShape2D_uu6xs")
+
+[node name="Camera2D" type="Camera2D" parent="."]
+zoom = Vector2(0.59, 0.59)
+position_smoothing_enabled = true
+drag_horizontal_enabled = true
+drag_vertical_enabled = true
+
+[node name="Timer" type="Timer" parent="."]
+autostart = true
+
+[node name="Gun" parent="." instance=ExtResource("3_ddsqi")]
+
+[node name="DamageBox" type="Area2D" parent="."]
+unique_name_in_owner = true
+collision_layer = 0
+collision_mask = 2
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="DamageBox"]
+position = Vector2(-2, 1)
+shape = SubResource("CircleShape2D_ddsqi")
+debug_color = Color(0.9829717, 0, 0.36160442, 0.41960785)
+
+[node name="Health" type="ProgressBar" parent="."]
+unique_name_in_owner = true
+offset_left = -53.0
+offset_top = -60.0
+offset_right = 54.0
+offset_bottom = -44.0
+theme_override_styles/background = SubResource("StyleBoxFlat_ddsqi")
+theme_override_styles/fill = SubResource("StyleBoxFlat_e61f2")
+value = 100.0
+show_percentage = false
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
+unique_name_in_owner = true
+active = false
+libraries = {
+&"": SubResource("AnimationLibrary_ocaku")
+}
+
+[node name="Hurt" type="AudioStreamPlayer" parent="."]
+unique_name_in_owner = true
+stream = ExtResource("4_e61f2")
+volume_db = 1.908
+bus = &"SFX"
+
+[connection signal="timeout" from="Timer" to="." method="_on_timer_timeout"]
